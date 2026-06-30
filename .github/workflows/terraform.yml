@@ -1,0 +1,34 @@
+name: Terraform
+
+# Run the checks on every push and pull request.
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    name: fmt & validate
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Check out the repository code.
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 2. Install Terraform on the runner.
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+
+      # 3. Initialize without a backend (no state, no cloud access needed).
+      - name: Terraform Init
+        run: terraform init -backend=false
+
+      # 4. Fail if any file is not canonically formatted.
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+
+      # 5. Validate the configuration is internally consistent.
+      #    This does NOT contact AWS and creates nothing.
+      - name: Terraform Validate
+        run: terraform validate

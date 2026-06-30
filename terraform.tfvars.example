@@ -1,0 +1,89 @@
+###############################################################################
+# Example variable values.
+#
+# Copy this file to terraform.tfvars and fill in your own values:
+#     cp terraform.tfvars.example terraform.tfvars
+#
+# Do NOT put the database password here. Supply it out-of-band, e.g.:
+#     export TF_VAR_rds_master_password='...'
+# terraform.tfvars itself is gitignored so real values never get committed.
+###############################################################################
+
+aws_region = "eu-west-1"
+
+# --- Networking ---
+vpc_cidr             = "10.0.0.0/16"
+vpc_name             = "platform-vpc"
+public_subnet_cidrs  = ["10.0.1.0/24", "10.0.2.0/24"]
+private_subnet_cidrs = ["10.0.10.0/24", "10.0.11.0/24"]
+availability_zones   = ["eu-west-1a", "eu-west-1b"]
+
+db_subnet_group_name = "platform-db-subnet-group"
+
+ecs_security_group_name = "platform-ecs-sg"
+ecs_inbound_port        = 0
+ecs_outbound_port       = 0
+ecs_outbound_cidr       = "0.0.0.0/0"
+
+load_balancer_sg_name       = "platform-lb-sg"
+load_balancer_inbound_port  = [80, 443]
+load_balancer_inbound_cidr  = "0.0.0.0/0"
+load_balancer_outbound_port = 0
+load_balancer_outbound_cidr = "0.0.0.0/0"
+load_balancer_name          = "platform-lb"
+
+rds_sg_name       = "platform-rds-sg"
+rds_inbound_port  = 3306
+rds_outbound_port = 0
+rds_outbound_cidr = "0.0.0.0/0"
+
+elasticache_sg_name       = "platform-redis-sg"
+elasticache_inbound_port  = 6379
+elasticache_outbound_port = 0
+elasticache_outbound_cidr = "0.0.0.0/0"
+
+# --- ECS ---
+cluster_name             = "platform-ecs-cluster"
+repository_count         = 2
+repository_name_prefix   = "platform-repo-"
+task_definition_count    = 2
+task_definition_family   = "platform-task-"
+cpu                      = "512"
+memory                   = "1024"
+container_port           = 8080
+host_port                = 8080
+protocol                 = "tcp"
+network_mode             = "awsvpc"
+requires_compatibilities = "FARGATE"
+service_count            = 2
+service_name_prefix      = "platform-service-"
+service_desired_count    = 1
+
+# The ECS module creates the task execution + task IAM roles, so no role ARN is
+# needed here.
+health_check_path = "/"
+
+# --- CloudWatch ---
+log_group_name = "platform-ecs-logs"
+retention_days = 30
+
+# --- WAF ---
+waf_web_acl_name = "platform-waf"
+
+# --- ElastiCache (Redis) ---
+elasticache_node_type              = "cache.t4g.micro"
+elasticache_engine_version         = "7.0"
+elasticache_port                   = 6379
+elasticache_parameter_group_family = "redis7"
+elasticache_num_node_groups        = 1
+elasticache_replicas_per_node_group = 1
+
+# --- RDS Aurora (MySQL) ---
+db_cluster_identifier = "platform-aurora-cluster"
+db_instance_count     = 2
+rds_instance_class    = "db.r5.large"
+database_name         = "appdb"
+rds_master_username   = "admin"
+# rds_master_password  -> supply via:  export TF_VAR_rds_master_password='...'
+rds_engine            = "aurora-mysql"
+rds_engine_version    = "8.0.mysql_aurora.3.02.2"
