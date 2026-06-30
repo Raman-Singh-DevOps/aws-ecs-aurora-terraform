@@ -1,5 +1,8 @@
 # AWS ECS + Aurora Platform (Terraform)
 
+[![Terraform CI](https://github.com/Raman-Singh-DevOps/aws-ecs-aurora-terraform/actions/workflows/terraform.yml/badge.svg)](https://github.com/Raman-Singh-DevOps/aws-ecs-aurora-terraform/actions/workflows/terraform.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Infrastructure-as-Code for a 3-tier AWS web application platform, built with
 reusable Terraform modules.
 
